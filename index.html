@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dynamics — Retargeting through push notifications</title>
+<link rel="icon" type="image/png" href="assets/logo-wd.png">
+<link rel="canonical" href="https://webdynamics.es/">
+<meta name="description" content="Web Dynamics Push brings interested visitors back with retargeting through push notifications.">
+<style>
+:root{
+  --bg:#050a1f; --bg2:#0a1233; --card:#0b1438; --line:rgba(120,140,255,.28);
+  --cyan:#19e6ff; --violet:#8a63ff; --blue:#4d7bff; --text:#eef2ff; --muted:#aab4d8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -5%,rgba(25,230,255,.14),transparent 60%),radial-gradient(700px 500px at -5% 40%,rgba(138,99,255,.12),transparent 60%);background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(5,10,31,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(120,140,255,.14)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:34px;width:auto;display:block}
+.brand b{font-size:18px;letter-spacing:.06em;white-space:nowrap;font-weight:700}
+.brand .sep{width:1px;height:30px;background:var(--line);display:block;margin:0 6px}
+.brand .prod{font-size:17px;color:var(--text);white-space:nowrap}
+.brand em{font-style:normal;font-weight:700}
+.gr{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.strip{background:rgba(14,24,64,.55);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip .it{display:flex;gap:14px;align-items:flex-start;padding:26px 22px;border-left:1px solid var(--line)}
+.strip .it:first-child{border-left:0;padding-left:0}
+.strip .it svg{flex:none;width:38px;height:38px;stroke:var(--cyan);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.strip .it:nth-child(2) svg,.strip .it:nth-child(4) svg{stroke:var(--violet)}
+.strip b{display:block;font-size:17px;line-height:1.25}
+.strip p{color:var(--muted);font-size:14.5px;margin-top:4px;line-height:1.4}
+.how{display:grid;grid-template-columns:.8fr 1.4fr;gap:40px;align-items:start}
+.how .st{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.how .st div b{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:6px}
+.how .st i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;background:var(--blue)}
+.how .st div:nth-child(odd) i{background:var(--cyan);color:#02101a}
+.how .st div:nth-child(4) i{background:var(--violet);color:#fff}
+.how .st p{color:var(--muted);font-size:14.5px}
+.hero2{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hero2.band{grid-template-columns:.8fr 1.2fr}
+.hero2 .phone.hp{justify-self:center}
+.hero2 .phone.hp img{max-width:460px}
+.clients{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:30px}
+.clients div{background:#fff;border-radius:12px;height:84px;display:grid;place-items:center;padding:14px;border:1px solid rgba(255,255,255,.5)}
+.clients img{max-width:100%;max-height:50px;object-fit:contain;display:block}
+.clients span{color:#1a2142;font-weight:700;font-size:14px;text-align:center}
+@media(max-width:900px){.hero2,.hero2.band{grid-template-columns:1fr}.clients{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:680px){.clients{grid-template-columns:repeat(3,1fr)}.clients div{height:72px;padding:10px}}
+@media(max-width:1120px){.brand .sep,.brand .prod{display:none}nav a{padding:9px 12px}}
+@media(max-width:1000px){nav a{padding:9px 9px;font-size:14px}.brand b{font-size:16px}}
+.langs{font-size:14px;color:var(--muted)}
+.langs button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:4px 2px}
+.langs.lang button.on{color:var(--text);font-weight:700;background:none}
+.langs.lang button{padding:4px 2px}
+.langs span{opacity:.5;margin:0 3px}
+nav{display:flex;gap:4px}
+nav a{white-space:nowrap;padding:9px 16px;border-radius:999px;font-size:15px;color:var(--muted);font-weight:500;transition:.2s}
+nav a:hover{color:var(--text)}
+nav a.on{color:var(--text);border:1.5px solid var(--cyan);font-weight:600;padding:7.5px 22px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.lang button{background:none;border:0;color:var(--muted);padding:6px 12px;cursor:pointer;font:inherit}
+.lang button.on{background:rgba(138,99,255,.35);color:var(--text)}
+.menu{display:none}
+
+/* tabs */
+.page{display:none;animation:in .4s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section{padding:72px 0}
+.eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.eyebrow::after{content:"";display:block;width:44px;height:3px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.06;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:700}
+.cy{color:var(--cyan)}
+.lead{font-size:clamp(18px,2vw,22px);color:var(--muted);max-width:620px;margin-top:18px}
+.sub{color:var(--muted);max-width:640px;margin-top:14px;font-size:17px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:64px 0 40px}
+.dash{display:flex;gap:6px;margin:26px 0}
+.dash i{height:4px;border-radius:4px;display:block}
+.dash i:first-child{width:44px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.dash i:last-child{width:44px;background:var(--violet)}
+.tagline{color:var(--muted);font-size:14px;letter-spacing:.04em;margin-top:34px}
+.phone{justify-self:center;max-width:100%;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 88%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 88%,transparent 100%)}
+.phone img{display:block;width:100%;max-width:400px;height:auto}
+.phone.hp{-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 78%,transparent);mask-composite:intersect;justify-self:end}
+.hero{padding-left:24px;padding-right:24px}
+.phone.hp img{max-width:620px}
+@media(max-width:900px){.strip .wrap{grid-template-columns:1fr 1fr}.strip .it:nth-child(3){border-left:0;padding-left:0}.how,.how .st{grid-template-columns:1fr 1fr}.how{grid-template-columns:1fr}.phone.hp{justify-self:center}.brand .sep,.brand .prod{display:none}}
+@media(max-width:680px){.strip .wrap,.how .st{grid-template-columns:1fr}.strip .it{border-left:0;padding-left:0}}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;border:1px solid transparent;font-family:inherit;transition:.2s}
+.btn.p{background:linear-gradient(90deg,var(--cyan),#5fa8ff);color:#02101a;box-shadow:0 8px 30px -8px rgba(25,230,255,.55)}
+.btn.p:hover{transform:translateY(-2px)}
+.btn.g{border-color:var(--line);color:var(--text)}
+.btn.g:hover{border-color:var(--cyan)}
+
+/* cards */
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.card{background:linear-gradient(180deg,rgba(14,24,64,.75),rgba(8,14,42,.75));border:1px solid var(--line);border-radius:20px;padding:26px;position:relative}
+.card p{color:var(--muted);margin-top:8px;font-size:16px}
+.num{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--blue);box-shadow:0 0 18px rgba(77,123,255,.7)}
+.num.c{background:var(--cyan);color:#02101a;box-shadow:0 0 18px rgba(25,230,255,.7)}
+.num.v{background:var(--violet);box-shadow:0 0 18px rgba(138,99,255,.7)}
+.ico{width:44px;height:44px;margin-bottom:14px;color:var(--cyan)}
+.ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.steps .card{padding-top:34px}
+
+.callout{display:flex;gap:18px;align-items:center;margin-top:40px;font-size:clamp(18px,2vw,24px);font-weight:700}
+.callout::before{content:"";width:3px;align-self:stretch;background:linear-gradient(var(--cyan),var(--violet));border-radius:3px}
+
+/* stat */
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.big{font-size:clamp(84px,14vw,150px);font-weight:800;line-height:1;color:var(--cyan);letter-spacing:-.03em;text-shadow:0 0 40px rgba(25,230,255,.35)}
+.panel{background:linear-gradient(160deg,#101d52,#0a1233);border:1px solid var(--line);border-radius:26px;padding:34px}
+.checks{list-style:none;margin-top:18px}
+.checks li{display:flex;gap:12px;margin:12px 0;color:var(--text);font-size:18px}
+.checks li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;font-size:14px;margin-top:2px}
+
+/* flow */
+.flow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:44px;flex-wrap:wrap}
+.flow div{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.flow .dot{width:58px;height:58px;border-radius:50%;background:#101a4a;display:grid;place-items:center;color:var(--cyan)}
+.flow .dot svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.flow .ar{color:var(--blue);font-size:26px;font-weight:400}
+
+/* code */
+.term{border:1px solid var(--line);border-radius:20px;background:#070e2b;overflow:hidden}
+.term .top{background:#0e1a4a;padding:12px 16px;display:flex;gap:7px}
+.term .top i{width:11px;height:11px;border-radius:50%;display:block}
+.term .body{padding:24px}
+pre{font-family:Consolas,"Courier New",monospace;font-size:14px;color:#cfe3ff;background:#050a22;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;margin-top:16px;white-space:pre-wrap;word-break:break-word}
+pre .t{color:var(--cyan)}
+
+/* about */
+.logos{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.chip{padding:12px 20px;border-radius:14px;border:1px solid var(--line);background:rgba(14,24,64,.6);font-weight:600}
+.chip small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+.facts .card b{font-size:40px;color:var(--cyan);display:block;line-height:1.1}
+
+/* contact */
+form{display:grid;gap:16px}
+label{font-size:14px;color:var(--muted);display:grid;gap:6px}
+input,textarea,select{background:#070e2b;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--cyan);outline-offset:1px}
+textarea{min-height:130px;resize:vertical}
+.note{font-size:13px;color:var(--muted)}
+.info p{margin:8px 0;color:var(--muted)}
+.info b{color:var(--text)}
+
+footer{border-top:1px solid rgba(120,140,255,.14);padding:30px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.credit{display:inline-flex;align-items:center;gap:8px;color:var(--muted);transition:.2s}
+.credit b{color:var(--text);font-weight:600;letter-spacing:.02em}
+.credit:hover{color:var(--text)}
+.credit img{display:block}
+
+@media(max-width:900px){
+  .hero,.stat,.g2{grid-template-columns:1fr}
+  .g3,.g4,.facts{grid-template-columns:1fr 1fr}
+  .phone{order:-1;max-width:300px}
+  .steps .card{margin-top:10px}
+}
+@media(max-width:680px){
+  .menu{display:block;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:18px;cursor:pointer}
+  nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:12px 24px 20px;border-bottom:1px solid var(--line)}
+  nav.open{display:flex}
+  .g3,.g4,.facts{grid-template-columns:1fr}
+  .flow .ar{display:none}
+  .brand span{display:none}
+  section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a href="#home" class="brand" aria-label="Web Dynamics">
+      <img src="assets/logo-wd.png" alt="Web Dynamics" style="height:40px;width:auto">
+      <b>WEB DYNAMICS</b>
+      <i class="sep"></i>
+      <span class="prod">Retargeting <em class="gr">Push</em></span>
+    </a>
+    <nav id="nav">
+      <a href="#home" data-t="home" data-i="nav_home">Home</a>
+      <a href="#about" data-t="about" data-i="nav_about">About us</a>
+      <a href="#product" data-t="product" data-i="nav_product">Product</a>
+      <a href="#contact" data-t="contact" data-i="nav_contact">Contact</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="langs lang" role="group" aria-label="Language" style="border:0"><button data-l="en" class="on">EN</button><span>|</span><button data-l="es">ES</button><span>|</span><button data-l="pt">PT</button></div>
+      <button class="menu" id="menu" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<div class="page" id="p-home">
+  <div class="wrap hero">
+    <div>
+      <h1><span data-i="h_a">Bring interested</span><br><span class="gr" data-i="h_b">visitors back.</span></h1>
+      <p class="lead" style="color:var(--text);font-size:clamp(20px,2.4vw,28px);margin-top:22px" data-i="h_sub">Retargeting through push notifications.</p>
+      <div class="dash"><i></i><i></i></div>
+      <p class="sub" style="color:var(--text);font-size:19px" data-i="mk_one">Make every return visit count.</p>
+      <div class="btns">
+        <a class="btn p" href="#product" data-i="cta2">Learn more ›</a>
+        <a class="btn g" href="#contact" data-i="cta1">Talk to us</a>
+      </div>
+    </div>
+    <div class="phone hp"><img src="assets/phone-wd.jpg" alt="Web Dynamics push notification on a phone lock screen"></div>
+  </div>
+
+  <div class="strip"><div class="wrap">
+    <div class="it"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><div><b data-i="b1t">Higher conversion potential</b><p data-i="b1p">Reconnect with interested visitors.</p></div></div>
+    <div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><div><b data-i="b2t">Smarter investment</b><p data-i="b2p">Reach audiences who already know your offer.</p></div></div>
+    <div class="it"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b data-i="b3t">Stronger brand recall</b><p data-i="b3p">Keep your brand visible after they leave.</p></div></div>
+    <div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><b data-i="b4t">Proven performance</b><p data-i="b4p">10+ years in performance, 5 years in retargeting.</p></div></div>
+  </div></div>
+
+  <section>
+    <div class="wrap how">
+      <div>
+        <div class="eyebrow" data-i="op_eye">Our product</div>
+        <h2>Web Dynamics <span class="gr">Push</span></h2>
+        <p class="sub" data-i="op_p">Retargeting via push notifications — a simple, effective way to bring back your audience.</p>
+        <div class="btns"><a class="btn g" href="#product" data-i="disc">Discover more ›</a></div>
+      </div>
+      <div>
+        <div class="eyebrow" data-i="hw_eye">How it works</div>
+        <div class="st">
+          <div><b><i>1</i><span data-i="hw1t">Track Activity</span></b><p data-i="hw1p">A tracking tag records relevant activity on your site.</p></div>
+          <div><b><i>2</i><span data-i="hw2t">Match Audiences</span></b><p data-i="hw2p">Combine eligible audiences with active campaigns.</p></div>
+          <div><b><i>3</i><span data-i="hw3t">Deliver a Message</span></b><p data-i="hw3p">Send a relevant and personalized push.</p></div>
+          <div><b><i>4</i><span data-i="hw4t">Drive Action</span></b><p data-i="hw4p">Click to return and complete your action.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="stat">
+        <div>
+          <div class="eyebrow" data-i="s_eye">The strategy</div>
+          <h2><span data-i="s_h1">Most website visitors leave without</span> <span class="cy" data-i="s_h2">converting.</span></h2>
+          <h3 style="margin-top:26px;font-size:24px"><span data-i="s_r1">Retargeting helps you</span> <span class="cy" data-i="s_r2">reconnect.</span></h3>
+          <ul class="checks">
+            <li data-i="s_l1">Re-engage users who have already shown interest in your brand.</li>
+            <li data-i="s_l2">Keep your offer visible after the first visit.</li>
+            <li data-i="s_l3">Encourage potential customers to return and complete their purchase.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="big">97%</div>
+          <p style="font-size:18px;color:var(--muted);margin-top:10px" data-i="s_97">of website traffic represents potential customers who leave without converting. We help you reconnect with those missed opportunities.</p>
+          <p class="cy" style="font-weight:700;font-size:20px;margin-top:20px" data-i="s_turn">Turn missed opportunities into another chance to convert.</p>
+        </div>
+      </div>
+      <div class="flow">
+        <div><span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 14h6"/></svg></span><span data-i="f1">Visit</span></div><span class="ar">→</span>
+        <div><span class="dot"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></span><span data-i="f2">Leave</span></div><span class="ar">→</span>
+        <div><span class="dot"><svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16zM10 21h4"/></svg></span><span data-i="f3">Reminder</span></div><span class="ar">→</span>
+        <div><span class="dot"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><span data-i="f4">Return</span></div>
+      </div>
+      <p class="note" style="margin-top:34px" data-i="src">Source: Dynamic Yield, Global Ecommerce Conversion Rate Benchmark, cited by Shopify. Figures refer to average e-commerce conversion rates, not exclusively first-time visitors.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-i="r_eye">The results</div>
+      <h2><span data-i="r_h1">Give interested visitors a</span> <span class="cy" data-i="r_h2">reason to come back</span></h2>
+      <div class="grid g3" style="margin-top:32px">
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3 data-i="r1t">Higher conversion potential</h3><p data-i="r1p">Reconnect with people who have already shown interest in your brand.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><h3 data-i="r2t">More focused ad spend</h3><p data-i="r2p">Direct campaigns toward eligible audiences who are more familiar with your offer.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3 data-i="r3t">Stronger brand recall</h3><p data-i="r3p">Keep your business visible after visitors leave your website.</p></div>
+      </div>
+      <div class="callout"><div><span data-i="mk1">Make every</span> <span class="cy" data-i="mk2">return visit count.</span><div style="font-size:16px;font-weight:400;color:var(--muted);margin-top:6px;max-width:640px" data-i="mk3">Retargeting through push notifications helps bring lost visitors back into the conversation—and closer to conversion.</div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="p-about">
+  <section>
+    <div class="wrap">
+      <div class="hero2"><div>
+      <div class="eyebrow" data-i="a_eye">About us</div>
+      <h1 style="font-size:clamp(34px,5vw,56px)"><span data-i="a_h1">Performance marketing that</span> <span class="gr" data-i="a_h2">brings audiences back.</span></h1>
+      <p class="lead" data-i="a_p1">Web Dynamics is a performance marketing company focused on retargeting. We help brands, stores and affiliates recover the traffic they have already earned.</p></div><div class="phone hp"><img src="assets/phone3.jpg" alt="Push notification: your favorite running shoes are back in stock"></div></div>
+      <div class="facts">
+        <div class="card"><b>10+</b><p data-i="a_f1">years in performance marketing</p></div>
+        <div class="card"><b>5</b><p data-i="a_f2">years in global retargeting</p></div>
+        <div class="card"><b data-i="a_f3b">In-house</b><p data-i="a_f3">team of media buyers</p></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap grid g2">
+      <div>
+        <h2 data-i="a_h3">What we do</h2>
+        <p class="sub" data-i="a_p2">Retargeting does not create traffic; it recovers lost traffic. We place a tag on your site, match the audience that left and bring them back with relevant messages—in banners and in push notifications.</p>
+        <p class="sub" data-i="a_p3">We work in line with each campaign's data and privacy requirements, and our tag is open for your technical team to audit.</p>
+      </div>
+      <div>
+        <h2 data-i="a_h4">Who we work with</h2>
+        <p class="sub" data-i="a_p4">Leading brands in retail, telecom, finance, education and services.</p>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-i="cl_eye">Our clients</div>
+      <h2><span data-i="cl_h1">Clients we have</span> <span class="gr" data-i="cl_h2">worked with</span></h2>
+      <div class="clients" id="clients"></div>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCT -->
+<div class="page" id="p-product">
+  <section>
+    <div class="wrap">
+      <div class="grid g2" style="align-items:center">
+        <div>
+          <div class="eyebrow" data-i="pr_eye">The product</div>
+          <h1 style="font-size:clamp(34px,5vw,58px)">Web Dynamics <span class="gr">Push</span></h1>
+          <p class="lead" data-i="pr_p">Retargeting through push notifications: a direct, attention-grabbing format to help bring your offer back into consideration.</p>
+          <div class="btns"><a class="btn p" href="#contact" data-i="cta1">Talk to us</a></div>
+        </div>
+        <div class="phone" style="justify-self:center"><img src="assets/phone2.jpg" alt="Push notification offering 15% off sneakers"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-i="ch_eye">The channel</div>
+      <h2><span class="cy" data-i="ch_h1">Reach audiences</span> <span data-i="ch_h2">beyond the first visit</span></h2>
+      <p class="sub" data-i="ch_p">Push notifications are messages delivered to users who have opted in to receive notifications from websites. With the right campaign setup, they can help bring interested audiences back to your offer.</p>
+      <div class="grid g4 steps" style="margin-top:44px">
+        <div class="card"><span class="num c">01</span><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 12-4M18 14v6M15 17h6"/></svg></div><h3 data-i="c_1t">Opt in</h3><p data-i="c_1p">A website invites visitors to allow push notifications.</p></div>
+        <div class="card"><span class="num">02</span><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h4M15 16l2 2 4-4"/></svg></div><h3 data-i="c_2t">Subscribe</h3><p data-i="c_2p">Users choose whether to allow or decline notifications.</p></div>
+        <div class="card"><span class="num c">03</span><div class="ico"><svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16zM10 21h4"/></svg></div><h3 data-i="c_3t">Receive a message</h3><p data-i="c_3p">Eligible subscribers may receive a relevant campaign message on their device.</p></div>
+        <div class="card"><span class="num v">04</span><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 3l1.5 4M3 9l4 1.5M5 5l3 3M11 11l9 3-4 2-2 4z"/></svg></div><h3 data-i="c_4t">Take action</h3><p data-i="c_4p">A click takes the user to your pre-landing page or landing page.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="hero2 band">
+        <div class="phone hp"><img src="assets/phone5.jpg" alt="Push notification: still thinking about this? Get 15% off"></div>
+        <div>
+          <div class="eyebrow" data-i="rs_eye">The results</div>
+          <h2><span data-i="rs_h1">Give interested visitors a</span> <span class="gr" data-i="rs_h2">reason to come back</span></h2>
+          <ul class="checks">
+            <li data-i="r1t">Higher conversion potential</li>
+            <li data-i="r2t">More focused ad spend</li>
+            <li data-i="r3t">Stronger brand recall</li>
+          </ul>
+          <p class="sub" style="color:var(--text)"><b class="cy" data-i="pb1">A direct, attention-grabbing format</b> <span data-i="pb2">to help bring your offer back into consideration.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow" data-i="pc_eye">The process</div>
+      <h2><span data-i="pc_h1">From website visit to</span> <span class="cy" data-i="pc_h2">targeted message</span></h2>
+      <div class="grid g3" style="margin-top:32px">
+        <div class="card"><div class="cy" style="font-weight:800;font-size:28px">01</div><h3 data-i="pc1t">Track user activity</h3><p data-i="pc1p">A tracking tag records relevant website activity, in accordance with the campaign's data and privacy requirements.</p></div>
+        <div class="card"><div class="cy" style="font-weight:800;font-size:28px">02</div><h3 data-i="pc2t">Match eligible audiences</h3><p data-i="pc2p">Available audience signals are matched against active push campaigns.</p></div>
+        <div class="card"><div class="cy" style="font-weight:800;font-size:28px">03</div><h3 data-i="pc3t">Deliver a relevant message</h3><p data-i="pc3p">Eligible users receive tailored notifications that encourage them to return to the site and complete an action.</p></div>
+      </div>
+      <div class="term" style="margin-top:28px">
+        <div class="top"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <div class="body">
+          <h3 data-i="im_t">Simple implementation</h3>
+          <p class="sub" style="margin-top:6px" data-i="im_p">Add our tracking tag to your website's &lt;head&gt; section. Our team will provide the implementation instructions and support.</p>
+          <pre><span class="t">&lt;script&gt;</span> (function(){ var s = document.createElement("script"); s.async = true; s.src = (document.location.protocol == "https:" ? "https:" : "http:") + "//webtrafficsource.com/track/code.js"; var a = document.getElementsByTagName("script")[0]; a.parentNode.insertBefore(s, a); })(); <span class="t">&lt;/script&gt;</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="p-contact">
+  <section>
+    <div class="wrap grid g2" style="gap:48px">
+      <div class="info">
+        <div class="eyebrow" data-i="ct_eye">Contact</div>
+        <h1 style="font-size:clamp(34px,5vw,56px)"><span data-i="ct_h1">Make every</span> <span class="gr" data-i="ct_h2">return visit count.</span></h1>
+        <p class="lead" data-i="ct_p">Tell us about your site and your offer. We will get back to you with the next steps.</p>
+        <p style="margin-top:28px"><b data-i="ct_b1">What we need from you</b><br><span data-i="ct_n">Your website, your offer and the countries you want to work in.</span></p>
+        <div class="phone hp" style="margin-top:20px"><img src="assets/phone4.jpg" alt="Push notification with a Shop now button" style="max-width:420px"></div>
+      </div>
+      <form id="form" class="card">
+        <label><span data-i="fn">Name</span><input name="name" required autocomplete="name"></label>
+        <label><span data-i="fm">E-mail</span><input name="email" type="email" required autocomplete="email"></label>
+        <label><span data-i="fw">Website</span><input name="site" placeholder="https://"></label>
+        <label><span data-i="ft">Message</span><textarea name="msg" required></textarea></label>
+        <button class="btn p" type="submit" data-i="fs">Send message</button>
+        <p class="note" data-i="fnote">Clicking send opens your e-mail app with the message ready to go.</p>
+      </form>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr"></span> Web Dynamics. <span data-i="ft1">All rights reserved.</span></div>
+    <div data-i="tag">Performance marketing that brings audiences back.</div>
+    <a class="credit" href="https://visionlocal.es" target="_blank" rel="noopener" aria-label="Visión Local">
+      <span data-i="cr">Website created by</span>
+      <img src="assets/visionlocal.png" alt="" width="30" height="30">
+      <b>Visión Local</b>
+    </a>
+  </div>
+</footer>
+
+<script>
+// ====== EDIT HERE: address that receives the contact form ======
+const CONTACT_EMAIL = "contacto@webdynamics.es";
+// ===============================================================
+
+const PT = {
+nav_home:"Início",nav_about:"Quem somos",nav_product:"Produto",nav_contact:"Contato",
+h_a:"Traga os visitantes",h_b:"interessados de volta.",h_sub:"Retargeting por notificações push.",cta2:"Saiba mais ›",
+h_p:"Reconecte-se com potenciais clientes e dê a eles um motivo para voltar.",cta1:"Fale conosco",
+tag:"Marketing de performance que traz audiências de volta.",
+s_eye:"A estratégia",s_h1:"A maioria dos visitantes sai do site sem",s_h2:"converter.",s_r1:"O retargeting ajuda você a",s_r2:"se reconectar.",
+s_l1:"Reengaje usuários que já demonstraram interesse na sua marca.",s_l2:"Mantenha sua oferta visível depois da primeira visita.",s_l3:"Incentive potenciais clientes a voltar e concluir a compra.",
+s_97:"do tráfego de um site são potenciais clientes que saem sem converter. Ajudamos você a se reconectar com essas oportunidades perdidas.",
+s_turn:"Transforme oportunidades perdidas em mais uma chance de converter.",
+f1:"Visita",f2:"Saída",f3:"Lembrete",f4:"Retorno",
+src:"Fonte: Dynamic Yield, Global Ecommerce Conversion Rate Benchmark, citado pela Shopify. Os números se referem às taxas médias de conversão do e-commerce, não exclusivamente a novos visitantes.",
+r_eye:"Os resultados",r_h1:"Dê aos visitantes interessados um",r_h2:"motivo para voltar",
+r1t:"Maior potencial de conversão",r1p:"Reconecte-se com quem já demonstrou interesse na sua marca.",
+r2t:"Investimento mais focado",r2p:"Direcione campanhas a audiências elegíveis que já conhecem a sua oferta.",
+r3t:"Maior lembrança de marca",r3p:"Mantenha seu negócio visível depois que o visitante sai do site.",
+mk1:"Faça cada",mk2:"retorno valer.",mk3:"O retargeting por notificações push ajuda a trazer visitantes perdidos de volta à conversa — e para mais perto da conversão.",
+a_eye:"Quem somos",a_h1:"Marketing de performance que",a_h2:"traz audiências de volta.",
+a_p1:"A Web Dynamics é uma empresa de marketing de performance focada em retargeting. Ajudamos marcas, lojas e afiliados a recuperar o tráfego que já conquistaram.",
+a_f1:"anos em marketing de performance",a_f2:"anos em retargeting global",a_f3b:"Time próprio",a_f3:"de media buyers",
+a_h3:"O que fazemos",a_p2:"Retargeting não gera tráfego: recupera o tráfego perdido. Instalamos uma tag no seu site, identificamos a audiência que saiu e a trazemos de volta com mensagens relevantes — em banners e em notificações push.",
+a_p3:"Trabalhamos de acordo com os requisitos de dados e privacidade de cada campanha, e nossa tag é aberta para auditoria pelo seu time técnico.",
+a_h4:"Com quem trabalhamos",a_p4:"Grandes marcas de varejo, telecom, finanças, educação e serviços.",
+cl_eye:"Nossos clientes",cl_h1:"Clientes com quem já",cl_h2:"trabalhamos",
+rs_eye:"Os resultados",rs_h1:"Dê aos visitantes interessados um",rs_h2:"motivo para voltar",
+pb1:"Um formato direto e que chama a atenção",pb2:"para ajudar a trazer sua oferta de volta à consideração.",
+c1:"Artigos esportivos",c2:"Cartões de crédito",c3:"Serviços para pequenas empresas",
+pr_eye:"O produto",pr_p:"Retargeting por notificações push: um formato direto e que chama a atenção para ajudar a trazer sua oferta de volta à consideração.",
+ch_eye:"O canal",ch_h1:"Alcance audiências",ch_h2:"além da primeira visita",
+ch_p:"Notificações push são mensagens entregues a usuários que aceitaram recebê-las de sites. Com a configuração certa de campanha, ajudam a trazer audiências interessadas de volta à sua oferta.",
+c_1t:"Aceite",c_1p:"Um site convida os visitantes a permitir notificações push.",
+c_2t:"Inscrição",c_2p:"O usuário escolhe se permite ou recusa as notificações.",
+c_3t:"Receba a mensagem",c_3p:"Inscritos elegíveis podem receber uma mensagem de campanha relevante no dispositivo.",
+c_4t:"Ação",c_4p:"Um clique leva o usuário à sua pré-landing page ou landing page.",
+pc_eye:"O processo",pc_h1:"Da visita ao site até a",pc_h2:"mensagem segmentada",
+pc1t:"Rastreie a atividade",pc1p:"Uma tag de rastreamento registra a atividade relevante no site, de acordo com os requisitos de dados e privacidade da campanha.",
+pc2t:"Combine audiências elegíveis",pc2p:"Os sinais de audiência disponíveis são combinados com as campanhas push ativas.",
+pc3t:"Entregue uma mensagem relevante",pc3p:"Usuários elegíveis recebem notificações personalizadas que os incentivam a voltar ao site e concluir uma ação.",
+im_t:"Implementação simples",im_p:"Adicione nossa tag de rastreamento na seção &lt;head&gt; do seu site. Nossa equipe fornece as instruções de implementação e o suporte.",
+ct_eye:"Contato",ct_h1:"Faça cada",ct_h2:"retorno valer.",ct_p:"Conte-nos sobre o seu site e a sua oferta. Voltamos a falar com você com os próximos passos.",
+ct_b1:"O que precisamos de você",ct_n:"Seu site, sua oferta e os países em que quer atuar.",
+fn:"Nome",fm:"E-mail",fw:"Site",ft:"Mensagem",fs:"Enviar mensagem",fnote:"Ao clicar em enviar, seu aplicativo de e-mail abre com a mensagem pronta.",
+ft1:"Todos os direitos reservados.",cr:"Site criado por",
+mk_one:"Faça cada retorno valer.",disc:"Saiba mais ›",
+b1t:"Maior potencial de conversão",b1p:"Reconecte-se com visitantes interessados.",
+b2t:"Investimento mais inteligente",b2p:"Alcance audiências que já conhecem a sua oferta.",
+b3t:"Maior lembrança de marca",b3p:"Mantenha sua marca visível depois que eles saem.",
+b4t:"Desempenho comprovado",b4p:"Mais de 10 anos em performance, 5 em retargeting.",
+op_eye:"Nosso produto",op_p:"Retargeting via notificações push — uma forma simples e eficaz de trazer sua audiência de volta.",
+hw_eye:"Como funciona",hw1t:"Rastreie a atividade",hw1p:"Uma tag de rastreamento registra a atividade relevante no seu site.",
+hw2t:"Combine audiências",hw2p:"Combine audiências elegíveis com campanhas ativas.",
+hw3t:"Entregue a mensagem",hw3p:"Envie um push relevante e personalizado.",
+hw4t:"Gere ação",hw4p:"Clique para voltar e concluir sua ação."
+};
+const ES = {
+nav_home:"Inicio",nav_about:"Quiénes somos",nav_product:"Producto",nav_contact:"Contacto",
+h_a:"Recupera a los visitantes",h_b:"interesados.",h_sub:"Retargeting mediante notificaciones push.",cta2:"Saber más ›",
+h_p:"Vuelve a conectar con clientes potenciales y dales un motivo para volver.",cta1:"Habla con nosotros",
+tag:"Marketing de performance que recupera audiencias.",
+s_eye:"La estrategia",s_h1:"La mayoría de los visitantes abandona la web sin",s_h2:"convertir.",s_r1:"El retargeting te ayuda a",s_r2:"reconectar.",
+s_l1:"Vuelve a captar a los usuarios que ya han mostrado interés en tu marca.",s_l2:"Mantén tu oferta visible después de la primera visita.",s_l3:"Anima a los clientes potenciales a volver y completar su compra.",
+s_97:"del tráfico de una web son clientes potenciales que se van sin convertir. Te ayudamos a reconectar con esas oportunidades perdidas.",
+s_turn:"Convierte las oportunidades perdidas en otra oportunidad de conversión.",
+f1:"Visita",f2:"Salida",f3:"Recordatorio",f4:"Regreso",
+src:"Fuente: Dynamic Yield, Global Ecommerce Conversion Rate Benchmark, citado por Shopify. Las cifras se refieren a las tasas medias de conversión del comercio electrónico, no exclusivamente a nuevos visitantes.",
+r_eye:"Los resultados",r_h1:"Da a los visitantes interesados un",r_h2:"motivo para volver",
+r1t:"Mayor potencial de conversión",r1p:"Vuelve a conectar con quienes ya han mostrado interés en tu marca.",
+r2t:"Inversión más focalizada",r2p:"Dirige las campañas a audiencias elegibles que ya conocen tu oferta.",
+r3t:"Mayor recuerdo de marca",r3p:"Mantén tu negocio visible cuando el visitante abandona tu web.",
+mk1:"Haz que cada",mk2:"regreso cuente.",mk3:"El retargeting mediante notificaciones push ayuda a recuperar a los visitantes perdidos y a acercarlos a la conversión.",
+a_eye:"Quiénes somos",a_h1:"Marketing de performance que",a_h2:"recupera audiencias.",
+a_p1:"Web Dynamics es una empresa de marketing de performance centrada en el retargeting. Ayudamos a marcas, tiendas y afiliados a recuperar el tráfico que ya han conseguido.",
+a_f1:"años en marketing de performance",a_f2:"años en retargeting global",a_f3b:"Equipo propio",a_f3:"de media buyers",
+a_h3:"Qué hacemos",a_p2:"El retargeting no genera tráfico: recupera el tráfico perdido. Instalamos una etiqueta en tu web, identificamos a la audiencia que se fue y la recuperamos con mensajes relevantes, en banners y en notificaciones push.",
+a_p3:"Trabajamos conforme a los requisitos de datos y privacidad de cada campaña, y nuestra etiqueta es abierta para que tu equipo técnico la audite.",
+a_h4:"Con quién trabajamos",a_p4:"Grandes marcas de retail, telecomunicaciones, finanzas, educación y servicios.",
+cl_eye:"Nuestros clientes",cl_h1:"Clientes con los que ya",cl_h2:"hemos trabajado",
+rs_eye:"Los resultados",rs_h1:"Da a los visitantes interesados un",rs_h2:"motivo para volver",
+pb1:"Un formato directo que capta la atención",pb2:"para ayudar a que tu oferta vuelva a estar en consideración.",
+pr_eye:"El producto",pr_p:"Retargeting mediante notificaciones push: un formato directo que capta la atención para ayudar a que tu oferta vuelva a estar en consideración.",
+ch_eye:"El canal",ch_h1:"Llega a audiencias",ch_h2:"más allá de la primera visita",
+ch_p:"Las notificaciones push son mensajes que reciben los usuarios que han aceptado recibir avisos de sitios web. Con la configuración de campaña adecuada, ayudan a que las audiencias interesadas vuelvan a tu oferta.",
+c_1t:"Aceptar",c_1p:"Una web invita a los visitantes a permitir las notificaciones push.",
+c_2t:"Suscripción",c_2p:"El usuario elige si permite o rechaza las notificaciones.",
+c_3t:"Recibir un mensaje",c_3p:"Los suscriptores elegibles pueden recibir en su dispositivo un mensaje de campaña relevante.",
+c_4t:"Actuar",c_4p:"Un clic lleva al usuario a tu pre-landing o a tu landing page.",
+pc_eye:"El proceso",pc_h1:"De la visita a la web al",pc_h2:"mensaje segmentado",
+pc1t:"Rastrear la actividad",pc1p:"Una etiqueta de seguimiento registra la actividad relevante de la web, conforme a los requisitos de datos y privacidad de la campaña.",
+pc2t:"Combinar audiencias elegibles",pc2p:"Las señales de audiencia disponibles se cruzan con las campañas push activas.",
+pc3t:"Entregar un mensaje relevante",pc3p:"Los usuarios elegibles reciben notificaciones personalizadas que les animan a volver a la web y completar una acción.",
+im_t:"Implementación sencilla",im_p:"Añade nuestra etiqueta de seguimiento en la sección &lt;head&gt; de tu web. Nuestro equipo te facilita las instrucciones de implementación y el soporte.",
+ct_eye:"Contacto",ct_h1:"Haz que cada",ct_h2:"regreso cuente.",ct_p:"Cuéntanos sobre tu web y tu oferta. Te responderemos con los siguientes pasos.",
+ct_b1:"Qué necesitamos de ti",ct_n:"Tu web, tu oferta y los países en los que quieres operar.",
+fn:"Nombre",fm:"Correo electrónico",fw:"Sitio web",ft:"Mensaje",fs:"Enviar mensaje",fnote:"Al pulsar enviar, se abre tu aplicación de correo con el mensaje preparado.",
+ft1:"Todos los derechos reservados.",cr:"Web creada por",
+mk_one:"Haz que cada regreso cuente.",disc:"Descubre más ›",
+b1t:"Mayor potencial de conversión",b1p:"Vuelve a conectar con visitantes interesados.",
+b2t:"Inversión más inteligente",b2p:"Llega a audiencias que ya conocen tu oferta.",
+b3t:"Mayor recuerdo de marca",b3p:"Mantén tu marca visible después de que se vayan.",
+b4t:"Rendimiento probado",b4p:"Más de 10 años en performance, 5 en retargeting.",
+op_eye:"Nuestro producto",op_p:"Retargeting mediante notificaciones push: una forma sencilla y eficaz de recuperar a tu audiencia.",
+hw_eye:"Cómo funciona",hw1t:"Rastrear la actividad",hw1p:"Una etiqueta de seguimiento registra la actividad relevante en tu web.",
+hw2t:"Combinar audiencias",hw2p:"Combina audiencias elegibles con campañas activas.",
+hw3t:"Entregar un mensaje",hw3p:"Envía un push relevante y personalizado.",
+hw4t:"Generar acción",hw4p:"Haz clic para volver y completar tu acción."
+};
+const DICT = {pt:PT, es:ES}, HTMLLANG = {en:"en", pt:"pt-BR", es:"es"};
+// Clients grid: logo files go in assets/clientes/<file>.png; if a file is missing, the name is shown as text.
+const CLIENTS = [["Americanas","americanas"],["Eudora","eudora"],["Anhanguera","anhanguera"],["Ubisoft","ubisoft"],["ASUS","asus"],["Vivo","vivo"],["LEGO","lego"],["MANGO","mango"],["UOL","uol"],["PagSeguro","pagseguro"],["Santander","santander"],["Decathlon","decathlon"],["Desigual","desigual"],["TIM","tim"],["O Boticário","oboticario"],["Brastemp","brastemp"],["Samsung","samsung"],["adidas","adidas"],["Getnet","getnet"],["Submarino","submarino"],["Netshoes","netshoes"],["Consul","consul"],["Lenovo","lenovo"],["NA-KD","nakd"],["SKY","sky"],["Localiza","localiza"],["Claro","claro"],["Booking.com","booking"],["Nike","nike"]];
+const cl = document.getElementById("clients");
+CLIENTS.forEach(([name,slug])=>{
+  const d=document.createElement("div"), i=new Image();
+  i.alt=name; i.loading="lazy"; i.src="assets/clientes/"+slug+".png";
+  i.onerror=()=>{ d.innerHTML=""; const s=document.createElement("span"); s.textContent=name; d.appendChild(s); };
+  d.appendChild(i); cl.appendChild(d);
+});
+const EN = {};
+document.querySelectorAll("[data-i]").forEach(e=>{ if(!(e.dataset.i in EN)) EN[e.dataset.i]=e.innerHTML; });
+
+function setLang(l){
+  if(!HTMLLANG[l]) l="en";
+  document.documentElement.lang = HTMLLANG[l];
+  const dict = DICT[l] || EN;
+  document.querySelectorAll("[data-i]").forEach(e=>{ const v=dict[e.dataset.i]; if(v!==undefined) e.innerHTML=v; });
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  localStorage.setItem("wd-lang",l);
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+function route(){
+  let h=(location.hash||"#home").slice(1); if(!document.getElementById("p-"+h)) h="home";
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+h));
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===h));
+  document.getElementById("nav").classList.remove("open");
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+document.getElementById("menu").onclick=()=>document.getElementById("nav").classList.toggle("open");
+document.getElementById("yr").textContent=new Date().getFullYear();
+
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault(); const f=new FormData(e.target);
+  const body=`Name: ${f.get("name")}\nE-mail: ${f.get("email")}\nWebsite: ${f.get("site")}\n\n${f.get("msg")}`;
+  location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Web Dynamics Push — contact from "+f.get("name"))}&body=${encodeURIComponent(body)}`;
+});
+
+const nav2=(navigator.language||"en").slice(0,2).toLowerCase();
+setLang(localStorage.getItem("wd-lang")||(HTMLLANG[nav2]?nav2:"en"));
+route();
+</script>
+</body>
+</html>
